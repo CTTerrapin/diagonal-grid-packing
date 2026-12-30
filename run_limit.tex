@@ -1,0 +1,92 @@
+\section{An exact bound for variable runs}
+
+Consider any periodic low word of period $M=q^2+t$, $t\geq0$, whose
+ones form runs of step two. Work in the infinite periodic extension.
+For this section require that consecutive runs together span at most
+$q-2$ from first to last, and that two runs separated by one intervening
+run have minimum difference at least $q+2$. Also require a gap of at
+least three from the last one of a run to the first of the next.
+These local conditions imply legality. The lengths of the runs and
+the gaps between them may vary.
+
+\begin{theorem}\label{thm:run-limit}
+For even $k\geq8$, the least palette size given by
+Corollary~\ref{cor:rank} under these run conditions is
+\[
+ F(k)-\Delta(k)-\mathbf 1_{k\equiv22\pmod{24}} .
+\]
+\end{theorem}
+\begin{proof}
+First we bound the possible saving. Suppose there are $n$ runs per
+period and $u$ selected positions. The empty selection yields no
+saving, so take $n\ge1$. Let $b_i$ be the size of run $i$ and
+$d_i$ the difference between the starts of runs $i+1$ and $i$.
+Indices are periodic. The two span conditions give
+\[
+ d_i+2b_{i+1}\le q,\qquad d_i+d_{i+1}-2b_i\ge q .
+\]
+Since $q$ is odd, the first inequality is strict when $d_i$ is even.
+The second is strict when $d_i,d_{i+1}$ have the same parity.
+If $e$ of the $d_i$ are even, there are at least $|n-2e|$ adjacent
+pairs of equal parity. Summing yields
+\begin{equation}\label{eq:run-parity}
+ 2u\le nq-M-e,\qquad 2u\le2M-nq-|n-2e|.
+\end{equation}
+
+Put $X=u-\ceil{t/2}$ and $A=\lfloor(q^2-q)/4\rfloor$.
+The saving over $F(k)$ is $X-A$. Assume it is positive.
+Adding \eqref{eq:run-parity} gives $4u\le M$, hence
+$4X\le q^2-t$ and $t<q$. If $n\le(3q-1)/2$, the first inequality
+alone gives $2X\le(q^2-q)/2$. If $n\ge(3q+3)/2$, the second gives
+$2X\le(q^2-3q)/2+t<(q^2-q)/2$. Either case contradicts $X>A$,
+so $n=(3q+1)/2$.
+
+Write $k=2a$, $r=t\bmod2$, $x=2e-n$ and $J=2X-(q^2-q)/2$.
+Then \eqref{eq:run-parity} gives
+\[
+ J+r\le q-e-2t,\qquad J+r\le t-|x|.
+\]
+Adding twice the second inequality to the first and doubling gives
+$6J\le a-x-4|x|-6r$. Since $n-e\equiv M\pmod2$,
+we have $x\equiv3a-2r\pmod4$. The minimum of $x+4|x|+6r$ over these
+congruence classes, for $r\in\{0,1\}$, is respectively
+$0,3,6,5$ as $a\bmod4$ runs from zero through three.
+Call this value $p$. Now $J=2(X-A)-(a\bmod2)$, so
+\[
+ X-A\le\left\lfloor\frac{a+6(a\bmod2)-p}{12}\right\rfloor
+ =\Delta(2a)+\mathbf 1_{a\equiv11\pmod{12}} .
+\]
+For the last equality both sides increase by one on adding twelve
+to $a$. On residues zero through eleven their values are
+$0,0,-1,0,0,0,0,0,0,1,0,1$.
+
+For attainment at $k\equiv22\pmod{24}$ use
+Theorem~\ref{thm:truncated-word}. Its runs satisfy the stated conditions.
+For the other radii use the parameters in the proof of
+Theorem~\ref{thm:main}. To check their runs, put
+$T_m=\ceil{mB/R}$ for all integers $m$.
+Since $aR-3B\in\{0,1,2\}$, $R\ge7$ and $a\ge4$, we have
+$B\ge R$, the $T_m$ strictly increase, and
+\[
+ a-1\le T_{m+3}-T_m\le a,\qquad T_3=a .
+\]
+Write $(j,m)$ for the run consisting of the positions $jq+2y+1$
+with $T_m\le y<T_{m+1}$. These are the marks at level $f(y)=m$.
+
+For $0\le j<R$, the selected runs in row $j$ are exactly
+$(j,j+1)$ and $(j,j+3)$. Indeed the row starts at $T_j$ in
+the $y$ coordinate and ends just before $T_{j+1}+a$. There may
+be one last mark at level $j+4$, which is unselected.
+If $D=R+2$, the final two rows both use $B\le y<B+a$.
+Since $T_{m+R}=T_m+B$, their runs in order are
+$(R,R+1)$, $(R+1,R)$, $(R+1,R+2)$.
+For either $D=R$ or $D=R+2$, continue the list in the next period
+by adding $(D,R)$ to the indices.
+
+Every step between successive runs is thus $(0,2)$ or $(1,-1)$,
+with no two successive steps $(0,2)$. For step $(0,2)$ the gap is
+at least four and the combined span is at most $2a-2$. For step
+$(1,-1)$ the gap is $q+2-2(T_{m+1}-T_{m-1})\ge5$, since $T_{m+1}-T_{m-1}\le\ceil{2a/3}\le a-1$. The span is $q-2$. Skipping one run gives either step $(1,1)$ with minimum
+difference $q+2$, or step $(2,-2)$ with minimum difference at least
+$2q+2-2a=q+3$. This proves attainment under the run conditions.
+\end{proof}

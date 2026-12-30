@@ -1,0 +1,9 @@
+k 22   low residues 128   minimum 127
+k 8   target 19   initial 97 0   passes 1
+k 10   target 28   initial 254 79 0   passes 2
+k 12   target 40   initial 665 61 0   passes 2
+k 14   target 53   initial 1741 679 77 13 0   passes 4
+k 16   target 69   initial 4558 722 0   passes 2
+k 20   target 106   initial 31241 6420 3 0   passes 3
+k 28   target 204   initial 1467662 522338 29108 49 0   passes 4
+All seven obstructions and the k = 22 word verified.

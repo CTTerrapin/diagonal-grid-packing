@@ -1,0 +1,353 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,microtype}
+\usepackage[left=1.01in,right=1.01in,top=.98in,bottom=1.0in,headheight=16pt,headsep=16pt,footskip=30pt]{geometry}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{sea}{HTML}{00655F}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,pdftitle={Packing colorings of the diagonal grid below the conjectured bound},pdfauthor={C. T. Terrapin}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{.35pt}
+\fancyhead[L]{\small\sffamily\color{ink}C. T. Terrapin}
+\fancyhead[R]{\small\sffamily\color{sea}Packing colorings of the diagonal grid}
+\fancyfoot[L]{\small\sffamily\color{ink}Preprint \quad / \quad Version 1 \quad / \quad 30 December 2026}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\begin{document}
+\noindent{\color{sea}\sffamily\small\bfseries GRAPH THEORY \quad / \quad RESEARCH PREPRINT}\par
+\vspace{8pt}
+\noindent{\color{ink}\LARGE\bfseries Packing colorings of the diagonal grid\\[2pt]below the conjectured bound\par}
+\vspace{8pt}
+\noindent{\sffamily C. T. Terrapin}\par
+\vspace{10pt}
+\noindent\textbf{Abstract.}
+In an $S$-packing coloring of the diagonal grid with $S=(1,k,k,\ldots)$,
+one color may recur at distance two while each other color requires
+distance at least $k+1$. We disprove Conjecture~5 of Kittipassorn
+and Suriya for $k=18,22,24,26$ and every even $k\ge30$. The saving
+over their formula is $k/24+O(1)$. We project the grid to an integer
+line, choose the first color by rounding interval endpoints and
+cycle the remaining colors in order along the unselected positions.
+The construction and palette arithmetic are formalized in Lean~4.
+
+\section{The conjecture}
+
+The infinite diagonal grid $P_\infty\boxtimes P_\infty$ has vertex
+set $\Z^2$. Two distinct points are adjacent when both coordinate
+differences have absolute value at most one. The graph distance is
+$d_\infty(u,v)=\max_i|u_i-v_i|$, since one can advance in both
+coordinates simultaneously. Let $\chi(k)$ be the least size of a
+palette for a coloring as in the abstract. We call the first color
+\emph{low} and all others \emph{high}.
+
+Kittipassorn and Suriya~\cite{KS} proved $\chi(6)=40$. In their
+Section~6 they report bounds of Kittipassorn and Tiyajamorn~\cite{KT}
+for even $k\ge8$,
+\[
+  \frac{3k^2}{4}+\frac{3k}{2}+3
+  \ \le\ \chi(k)\ \le\ F(k):=\ceil{\frac{3k^2+7k+8}{4}} .
+\]
+Their Conjecture~5 asserts equality on the right throughout this range.
+
+\begin{theorem}\label{thm:main}
+For every even $k\ge8$,
+\[
+ \chi(k)\ \le\ F(k)-\Delta(k),\qquad
+ \Delta(k)=\left\lfloor\frac{k}{6}\right\rfloor-
+            \left\lfloor\frac{k+4}{8}\right\rfloor .
+\]
+In particular $\chi(18)\le276<277=F(18)$. The saving is positive
+for $k=18,24,26$ and all even $k\ge30$, with $\Delta(24s)=s$.
+\end{theorem}
+
+The new bound has linear coefficient $41/24$ after the quadratic
+term $3k^2/4$. We do not determine the exact chromatic numbers.
+A six-run pattern saves one additional color whenever $k\equiv22\bmod24$, including $k=22$. For the other seven values, Theorem~\ref{thm:word-sieve} explains a limitation of the projection.
+
+\section{Projection and reuse of colors}
+
+Put $q=k+1$ and $z(x,y)=x-qy$. Two different points at distance
+at most $k$ have distinct $z$-coordinates differing by at most $q^2-1$.
+Indeed, their displacement $(i,j)$ satisfies
+$|i-qj|\le k(q+1)$, and $i=qj$ would force $i=j=0$ since $|i|<q$.
+
+\begin{lemma}\label{lem:rank}
+Choose a set $U\subseteq\Z$ with no difference $1,q-1,q,q+1$.
+Put the low color exactly at the points with $z\in U$. This extends
+to a coloring with $H$ high colors if and only if every interval of
+$q^2$ consecutive integers contains at most $H$ members of $\Z\setminus U$.
+\end{lemma}
+\begin{proof}
+Each such interval is the image of a $q$ by $q$ grid square. In fact
+the square $[s,s+q-1]\times[1-q,0]$ maps bijectively onto
+$[s,s+q^2-1]$ in integer coordinates. All its high positions
+require different colors.
+
+Conversely, the four differences and their negatives exclude low
+neighbors. Let $r(0)=0$ and $r(z+1)-r(z)=\mathbf1_{z\notin U}$ on
+the whole integer line. Give every remaining point color
+$1+(r(z)\bmod H)$, numbering the low color zero.
+For high coordinates $z<z'$ with $z'-z<q^2$, the rank difference
+is at least one and at most $H-1$ by counting the interval including
+both endpoints. This separates every required pair.
+\end{proof}
+
+\begin{corollary}\label{cor:rank}
+Suppose $U$ is periodic with period $M=q^2+t$, $t\ge0$, and has
+$u$ selected positions in one period. Then the palette size
+\[
+  C=1+M-u-\lfloor t/2\rfloor
+\]
+suffices.
+\end{corollary}
+\begin{proof}
+Extend any interval of length $q^2$ by $t$ consecutive positions.
+At least $\lfloor t/2\rfloor$ of these extra positions are high
+since no two low positions are adjacent. Apply Lemma~\ref{lem:rank}.
+\end{proof}
+
+\paragraph{An example without rank compression.}
+At $k=30$ take $M=962=26\cdot37$ and use the low color exactly when
+\[
+ x-31y\bmod37\ \in\
+ \{0,2,4,\ 12,14,16,\ 24,26,28\}.
+\]
+Modulo $37$, the differences to exclude are $\pm1,\pm5,\pm6,\pm7$.
+Within each triple the positive differences are $2$ or $4$, and
+the cyclic gaps between triples are at least $8$.
+One high color for each remaining residue modulo $962$ gives
+$1+962-26\cdot9=729$ colors, whereas $F(30)=730$.
+
+\section{Rounding the endpoints of intervals}
+
+Let $k=2a$. Choose positive integers $D,R,B$ with $R\le D$ and
+$R\equiv D\bmod2$. Put
+\[
+ M=Dq+2B,\quad S_j=\ceil{\frac{\min(j,R)B}{R}}\ (0\le j\le D),
+ \qquad f(y)=\left\lfloor\frac{Ry}{B}\right\rfloor .
+\]
+The $D$ intervals with consecutive endpoints $jq+2S_j$ partition
+$[0,M)$, and interval $j$ has length $q+2(S_{j+1}-S_j)$.
+Mark its odd offsets. Equivalently the marks are the positions
+\[
+ z=jq+2y+1,\qquad S_j\le y<S_{j+1}+a .
+\]
+Select a mark if and only if $f(y)+j$ is odd, and extend the
+selection periodically to form $U$.
+
+\begin{lemma}\label{lem:count}
+The set $U$ satisfies the distance condition of Lemma~\ref{lem:rank}.
+If $n$ is a positive odd integer with $(n-1)B\le aR\le(n+1)B$, then
+the number $u$ of selected marks per period satisfies
+\[
+ 4u=M-D-2|aR-nB|.
+\]
+\end{lemma}
+\begin{proof}
+Every interval starts and ends with an unmarked position. Its
+initial marks with $S_j\le y<S_{j+1}$ are unselected, since
+$f(y)=j$ there. Adding $q$ to any selected mark carries it to one
+of the first $a$ marks of the next interval, with the opposite
+selection bit. At the wrap one subtracts $B$ from $y$, so $f$
+drops by $R$ and the row number by $D$ relative to the formal
+next row. Their sum is even. The landing mark is unselected and
+both its neighbors are unmarked, excluding all four differences.
+
+Let $c_j$ count the selected marks in interval $j$, $p_j$ those
+among its first $a$ marks, and $\ell_j=c_j-p_j$. The final $a$
+marks in interval $j$ are complementary under the shift by $q$
+to the first $a$ marks in the next interval. All earlier marks
+in interval $j$ are unselected. Thus $c_j+p_{j+1}=a$ cyclically,
+and $2u=Da+\sum_j\ell_j$.
+
+For the last $S_{j+1}-S_j$ marks write $y=v+a$ with
+$S_j\le v<S_{j+1}$. Since $f(v)=j$, selection means
+$f(v+a)-f(v)$ is odd. As $v$ runs through $0,\ldots,B-1$ these
+differences sum to $Ra$ by $f(v+B)=f(v)+R$. Each is the floor
+or ceiling of $Ra/B$. Hence all are $n$ or one neighboring even
+integer, and precisely $|Ra-nB|$ are even. This gives
+$\sum_j\ell_j=B-|Ra-nB|$ and the claimed identity.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Set $h=\lfloor a/2\rfloor$, $b=\lfloor a/3\rfloor$ and choose
+\[
+ D=q-h,\qquad R=3h+1,\qquad B=ha+b,\qquad n=3 .
+\]
+We have $D-R=2a-4h\in\{0,2\}$, $aR-3B=a-3b\in\{0,1,2\}$,
+and $M=q^2+t$ with $t=2b-h\ge0$. The last inequality follows
+from $2b-h\ge(a-8)/6$ for $a\ge8$, and directly for $4\le a<8$.
+Lemma~\ref{lem:count} yields
+\[
+ 4(1+M-u)=4+3M+D+2(a-3b)
+         =3k^2+7k+8+2a-4h .
+\]
+Since $2a-4h$ is zero or two, the left side is $4F(k)$.
+Corollary~\ref{cor:rank} saves $\lfloor t/2\rfloor
+=b-\ceil{h/2}=\Delta(k)$.
+For $a\ge15$, $t\ge(a-8)/6>1$, so the saving is positive.
+Direct substitution handles the smaller values and the multiples of $24$.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$k$ & $D$ & $R$ & $B$ & $M$ & $u$ & $C$ & $F(k)$\\
+\midrule
+18 & 15 & 13 & 39 & 363 & 87 & 276 & 277\\
+24 & 19 & 19 & 76 & 627 & 152 & 475 & 476\\
+26 & 21 & 19 & 82 & 731 & 177 & 554 & 555\\
+30 & 24 & 22 & 110 & 964 & 235 & 729 & 730\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $k=18$ the first thirteen intervals have length $25$ and the
+last two have length $19$. In this case $f(y)=\lfloor y/3\rfloor$.
+The $276$ high positions per period require only $275$ high colors
+because every omitted pair of consecutive positions contains a high.
+
+\section{Optimality within the palette formula}
+
+\begin{theorem}\label{thm:limit}
+For even $k\ge8$, among all parameters of Lemma~\ref{lem:count}
+with $M\ge q^2$, the least palette size given by
+Corollary~\ref{cor:rank} is $F(k)-\Delta(k)$.
+\end{theorem}
+\begin{proof}
+Write $h=q-D$, $t=M-q^2$, $A=R-nh$, and
+$E=2|aR-nB|=|kA-n(h+t)|$ since $2B=hq+t$.
+The unrounded saving $L=(3k^2+7k+8)/4-C$ satisfies
+\[
+ 4L=h-t-E-2(t\bmod2).
+\]
+The actual saving is $\ceil{L}=L+(a\bmod2)/2$.
+Suppose $L>0$, so $h>t\ge0$. The integer $A$ is odd since
+$R\equiv D\bmod2$. If $A\le0$ then $E\ge n(h+t)\ge h$.
+Thus $A\ge1$, and $R\le D$ gives $(n+1)h\le k$.
+Now $kA\le n(h+t)+E<2nh+h<2k$, forcing $A=1$.
+For $n=1$, $t+E\ge k-h\ge h$, so $n\ge3$.
+
+For $n=3$ put $b=(h+t)/2$, an integer by $2B=hq+t$.
+The formula becomes
+\[
+ L=\lfloor h/2\rfloor-\tfrac12(b+|a-3b|).
+\]
+The parenthesis is at least $a-2\lfloor a/3\rfloor$.
+For $b\le\lfloor a/3\rfloor$ this is immediate, and for larger $b$
+use $4b-a\ge4(\lfloor a/3\rfloor+1)-a$.
+Since $h\le a/2$, rounding gives $\ceil L\le\Delta(k)$.
+
+For $n\ge5$, the inequality $n(t+E)\ge k-nh$ implies
+\[
+ L\le \frac h2-\frac{k}{4n}
+ \le\frac{(n-1)k}{4n(n+1)}\le\frac{k}{30},
+\]
+where the last inequality follows from $(2n-3)(n-5)\ge0$.
+Thus the saving is at most
+$\lfloor a/15+(a\bmod2)/2\rfloor$.
+For all $a\ge100$ use
+$a/15+1/2\le a/12-7/6\le\Delta(2a)$.
+For $4\le a<100$ the following integer test leaves just $11,23$.
+\begin{verbatim}
+[a for a in range(4,100) if (2*a+15*(a%2))//30 > a//3-(a+2)//4]
+\end{verbatim}
+At $a=11,23$ an improvement would require $4L\ge2,6$ respectively,
+with $h\le3,7$. If $h$ is odd then $t$ is odd and $4L\le h-3$.
+For even $h$ one would need $h=2,6$ respectively and $t=E=0$,
+forcing $k=nh$, impossible since $(n+1)h\le k$. This proves the
+claim together with Theorem~\ref{thm:main}.
+\end{proof}
+The restriction to the displayed palette formula matters. A different
+low set or a sharper estimate on its windows may improve the bound.
+
+\input{bonus}
+\input{word_sieve}
+\input{run_limit}
+
+\section{Other constructions and verification}
+
+\paragraph{What rank compression changes.}
+Keeping one high color per unused residue gives the same count
+as Corollary~\ref{cor:rank} with the last subtraction omitted.
+For this version the best possible unrounded saving within the
+interval formula is bounded by $k/56$.
+Indeed a positive saving again forces $A=1$, now with $h>3t+E$.
+If $n\le3$ then $3t+E\ge k-nh\ge h$, impossible.
+For $n\ge5$ we have $n(3t+E)\ge3(k-nh)$, hence the unrounded
+saving is at most
+\[
+ h-\frac{3k}{4n}\le \frac{(n-3)k}{4n(n+1)}
+ \le \frac{k}{56},
+\]
+using $(n-6)(n-7)\ge0$. Equality occurs at $k=56s$, $n=7$,
+$h=7s$, $t=s$, $R=7h+1$, $D=q-h$ and $B=(hq+t)/2$.
+With compression, Theorem~\ref{thm:main} attains $k/24$ at
+multiples of $24$.
+
+\paragraph{A second way to see the $k=30$ pattern.}
+Take any even $m\ge6$, $s\ge1$, $A_0=sm$ and $k=A_0(m-1)$.
+Set $N=A_0m+1$ and $H=s(m-1)^2+1$.
+Then $HN=q^2+s$ and $q=N-A_0$.
+Use the low color exactly on the residues modulo $N$ in
+\[
+ V=\{2i+2A_0 j:0\le i<A_0/2,\quad 0\le j<m/2\}.
+\]
+The four translates by $0,1,A_0,A_0+1$ partition
+$\{0,\ldots,A_0m-1\}$ by row and column parity.
+Thus no king move connects selected positions.
+Lifting the selection modulo $HN$ and using a different high
+color for each other residue gives $1+H(3A_0m/4+1)$ colors,
+a saving of $\ceil{s(m-4)/4}$ over $F(k)$. The earlier example
+is $m=6,s=1$.
+
+\paragraph{Formal verification.}
+The repository uses Lean 4.19.0 with mathlib at the same release.
+\texttt{Diagonal.lean} defines a coloring as a function from
+$\Z^2$ into a finite palette and proves the rectangular construction.
+\texttt{Universal.lean} verifies the interval count and separation.
+\texttt{Rank.lean} proves the periodic rank bound and
+\texttt{Result.lean} derives Theorem~\ref{thm:main}.
+\texttt{ExactLimit.lean} and \texttt{Sharp.lean} bound the two
+palette formulas. \texttt{Case22.lean} treats the extra example at $22$, and \texttt{Bonus.lean}
+proves the full progression of Theorem~\ref{thm:truncated-word}.
+Additional files develop the alternating-interval special case,
+its density consequence and earlier bounds without compression.
+The formal proofs use the usual axioms of propositional extensionality,
+choice and quotient soundness.
+
+In Theorem~\ref{thm:run-limit}, \texttt{LinearRunLimit.lean} bounds
+the saving from the two span inequalities. The verification that
+the explicit words meet those conditions is given in the text.
+The enumeration excluding the seven remaining radii for the
+specified projection uses C++ and is separate from the Lean proofs.
+The script \texttt{packing.py} independently checks examples by
+scanning a period and all its length-$q^2$ windows.
+The limits on particular methods do not bound the unrestricted
+packing chromatic number from below.
+
+\paragraph{Provenance.}
+This is a preprint under the pen name C. T. Terrapin.
+The author commissioned the investigation and authorized publication.
+OpenAI's ChatGPT and Codex selected the problem, developed the
+constructions and arguments, wrote the manuscript and code, and
+ran the checks. Independent review is invited.
+
+\begin{thebibliography}{9}
+\bibitem{KS}
+T. Kittipassorn and P. Suriya, \emph{The $S$-packing coloring of
+the infinite diagonal grid with $S=(1,6,6,\ldots)$}, 2025.
+\href{https://arxiv.org/abs/2509.16573v1}{arXiv:2509.16573v1}.
+See Section~6, Conjecture~5, p.~26.
+\bibitem{KT}
+T. Kittipassorn and C. Tiyajamorn,
+\emph{$S$-packing colorings of infinite diagonal grid},
+Proceedings of the Annual Pure and Applied Mathematics Conference,
+Bangkok, 2024, pp.~128--145. Bounds cited via \cite{KS}.
+\end{thebibliography}
+\end{document}

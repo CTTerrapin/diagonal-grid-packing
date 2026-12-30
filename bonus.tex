@@ -1,0 +1,54 @@
+\section{A truncated word that saves one more color}
+
+The restriction in Theorem~\ref{thm:limit} matters even for an infinite
+family of radii. The next construction takes a short block of six
+arithmetic progressions and omits the last progression in the final
+copy.
+
+\begin{theorem}\label{thm:truncated-word}
+For every integer $g\geq1$,
+\[
+ \chi(24g-2)\leq F(24g-2)-g=432g^2-31g+2 .
+\]
+This improves Theorem~\ref{thm:main} by one color on these radii.
+\end{theorem}
+
+\begin{proof}
+Let $k=24g-2$, $q=24g-1$, $M=q^2+2g$ and $L=96g-5$.
+Select the low color when $(z\bmod M)\bmod L$ lies in one of the
+following six runs. A run consists of its two endpoints and all
+integers of the same parity between them.
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+Run & First & Last & Size \\
+\midrule
+1 & $8g$    & $16g-2$ & $4g$ \\
+2 & $24g$   & $32g-4$ & $4g-1$ \\
+3 & $40g-1$ & $48g-3$ & $4g$ \\
+4 & $56g-3$ & $64g-5$ & $4g$ \\
+5 & $72g-2$ & $80g-6$ & $4g-1$ \\
+6 & $88g-4$ & $96g-6$ & $4g$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Since $M=(6g-1)L+80g-4$, there are $6g-1$ full blocks followed
+by just the first five runs. Thus a period contains
+$6g(24g-2)-4g=144g^2-16g$ selected positions.
+
+Within a run the positive differences lie between $2$ and $8g-2$.
+For two consecutive runs in the repeated full blocks, the smallest
+difference is at least $8g$ and the largest is either $24g-4$ or
+$24g-3$. Skipping one run gives smallest difference $24g+1$.
+These assertions follow by subtracting endpoints, using the shift
+$L$ when crossing a full block boundary. At the truncated join,
+run 5 is followed by run 1 shifted by $80g-4$. Their largest difference
+is $24g-4$ and their smallest is $8g+2$. The two new pairs skipping
+one run, from 4 to 1 and from 5 to 2, have smallest differences
+$24g+1$ and $24g+2$ respectively. Consequently none of the
+differences $1,24g-2,24g-1,24g$ occurs.
+
+Corollary~\ref{cor:rank} gives
+$1+M-(144g^2-16g)-g=432g^2-31g+2$ colors.
+Finally $F(24g-2)=432g^2-30g+2$ and $\Delta(24g-2)=g-1$.
+\end{proof}

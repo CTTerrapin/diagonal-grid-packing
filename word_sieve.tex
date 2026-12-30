@@ -1,0 +1,95 @@
+\section{Which radii admit a better low word?}
+
+Theorem~\ref{thm:limit} leaves eight radii where the rounded intervals
+give no improvement. We can settle all eight within the wider class
+of low sets in Lemma~\ref{lem:rank}.
+
+Write $q=k+1$ and $z=x-qy$. A binary word $w$ indexed by $\mathbb Z$
+describes a low color class if $(x,y)$ is low exactly when $w_z=1$.
+No periodicity is assumed. Call the word legal if no two ones occur at
+a separation in $\{1,q-1,q,q+1\}$. These are exactly the positive
+absolute changes of $z$ in a king move.
+
+\begin{theorem}\label{thm:word-sieve}
+We have $\chi(22)\leq403<F(22)=404$.
+For each
+\[
+ k\in\{8,10,12,14,16,20,28\},
+\]
+every packing coloring whose low class is described by a word in $z$
+uses at least $F(k)$ colors. This restriction concerns only the low
+class. The high colors may depend on both coordinates.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:rank}, a legal word extends to a coloring with at
+most $F(k)-1$ colors exactly when every interval of length $q^2$ has
+at least $T=q^2+2-F(k)$ ones.
+
+For $k=22$ we spell out Theorem~\ref{thm:truncated-word} at $g=1$. Take $M=531$ and set $w_z=1$ exactly when
+$(z\bmod M)\bmod 91$ belongs to
+\[
+ \begin{gathered}
+ \{8,10,12,14,24,26,28,39,41,43,45,\\
+ 53,55,57,59,70,72,74,84,86,88,90\}.
+ \end{gathered}
+\]
+Testing the four forbidden shifts at each residue shows legality.
+There are $128$ ones in a period. Any interval of length $529$
+omits two consecutive residues, at most one of which is low, so
+at least $127$ ones remain. Equivalently,
+Corollary~\ref{cor:rank} gives $1+531-128-1=403$ colors.
+
+For the negative results, begin with every legal binary string
+of length $L=q+1$ as a state. A transition $s\xrightarrow{b}s'$
+appends a bit $b$ and drops the first bit, requiring the full
+length-$(L+1)$ string to be legal. Every bi-infinite legal word
+traces a path in this graph.
+
+On the current induced graph compute the maximum number $A_t(s)$
+of ones appended in a walk of length $t$ from $s$, by
+\[
+ A_0(s)=0,\qquad
+ A_{t+1}(s)=\max_{s\xrightarrow{b}s'}\bigl(b+A_t(s')\bigr).
+\]
+An empty maximum is $-\infty$. Reversal of strings reverses the
+graph, so the best left extension of length $u$ has weight
+$A_u(s^{\rm rev})$. Put $W=q^2-L$ and let $|s|_1$ count the
+ones in the state. Delete $s$ if for some tested split $t+u=W$
+we have
+\[
+ A_t(s)+|s|_1+A_u(s^{\rm rev})<T .
+\]
+Test all nonnegative splits when there are at most $100000$ states.
+Otherwise test those with $q\mid t$ or $q\mid u$. Both rules are
+symmetric in $t,u$, so simultaneous deletion preserves reversal.
+By induction no state of a candidate word can be removed. Its actual
+left and right extensions in that word would contradict the deletion
+test.
+
+The following exact counts give the initial and successive surviving
+state counts. The program \texttt{word\_sieve.cpp} reproduces them
+and checks the positive construction.
+\begin{center}
+\begin{tabular}{rrrrl}
+\toprule
+$k$ & $T$ & $L$ & Initial & After each pass \\
+\midrule
+8  & 19  & 10 & 97      & 0 \\
+10 & 28  & 12 & 254     & 79, 0 \\
+12 & 40  & 14 & 665     & 61, 0 \\
+14 & 53  & 16 & 1741    & 679, 77, 13, 0 \\
+16 & 69  & 18 & 4558    & 722, 0 \\
+20 & 106 & 22 & 31241   & 6420, 3, 0 \\
+28 & 204 & 30 & 1467662 & 522338, 29108, 49, 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The checker uses a missing-transition score of $-10000$, which
+stays negative enough through at most $841$ positions that an
+absent extension cannot pass a test. Every final graph is empty,
+proving the obstructions.
+\end{proof}
+
+These seven obstructions leave open the possibility of improvements
+using low classes that depend on both coordinates independently.
